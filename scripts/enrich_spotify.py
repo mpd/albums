@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "albums.csv"
 SECRETS_PATH = ROOT / ".secrets"
-FIELDNAMES = ["artist", "album", "spotify_link", "thumbnail"]
+FIELDNAMES = ["artist", "album", "spotify_link", "thumbnail", "source"]
 
 
 def load_secrets_file(path: Path) -> None:
