@@ -150,6 +150,14 @@ def is_direct_album_url(url: str) -> bool:
     return bool(url) and "open.spotify.com/album/" in url
 
 
+def save_csv(rows: list[dict]) -> None:
+    with CSV_PATH.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDNAMES, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: row.get(k, "") for k in FIELDNAMES})
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -187,7 +195,6 @@ def main() -> int:
 
         if not args.force and is_direct_album_url(current_link):
             skipped += 1
-            print(f"[{i:2d}/{len(rows)}] SKIP {artist} — {album}")
             continue
 
         item = find_album(token, artist, album)
@@ -199,17 +206,16 @@ def main() -> int:
             if thumb:
                 row["thumbnail"] = thumb
             matched += 1
-            print(f"[{i:2d}/{len(rows)}] HIT  {artist} — {album} -> {url}")
+            print(f"[{i:3d}/{len(rows)}] HIT  {artist} — {album} -> {url}", flush=True)
         else:
             missed.append(f"{artist} — {album}")
-            print(f"[{i:2d}/{len(rows)}] MISS {artist} — {album}")
+            print(f"[{i:3d}/{len(rows)}] MISS {artist} — {album}", flush=True)
+
+        if (matched + len(missed)) % 25 == 0:
+            save_csv(rows)
         time.sleep(0.15)
 
-    with CSV_PATH.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDNAMES, lineterminator="\n")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({k: row.get(k, "") for k in FIELDNAMES})
+    save_csv(rows)
 
     print(
         f"\nDone: {matched} updated, {skipped} already direct, {len(missed)} missed."
